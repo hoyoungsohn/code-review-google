@@ -39,11 +39,11 @@ Before you type `LGTM` (or approve), confirm each:
 - [ ] You read **every line** of human-written code, or you said in a comment which parts you reviewed and which you didn't.
 - [ ] You explicitly checked the **design** (it's the most important thing).
 - [ ] You opened the **whole file** for context, not only the diff.
-- [ ] You **labeled severity** on every comment (`Nit:` / `Optional:` / `FYI:` / blocking).
-- [ ] If LGTM-with-comments: you stated which of the [3 conditions](#lgtm-with-comments) applies and labeled every unresolved comment.
-- [ ] Any "**I'll clean it up later**" → you insisted on cleanup now, **or** you required an *assigned* bug (and ideally a TODO in code referencing it) before approving.
-- [ ] Any **specialized concern** in the CL (auth/crypto/PII/security boundary/concurrency primitive/a11y/i18n/DB migration/infra/legal) — a qualified reviewer is on the CL. CC alone is not enough.
-- [ ] **Tests** live in this CL (not promised in a follow-up) — unless this is a verified [emergency](#emergencies).
+- [ ] You labeled severity on non-blocking comments (`Nit:` / `Optional:` / `FYI:`) — Google says "*Consider* labeling," so it's a strong recommendation, not absolute.
+- [ ] If LGTM-with-comments: you stated which of the [3 conditions](#lgtm-with-comments) applies when not obvious, and labeled each unresolved comment so the author can prioritize.
+- [ ] Any "**I'll clean it up later**" → you insisted on cleanup now, **or** you required an *assigned* bug (the bug is required; a TODO in code referencing it is encouraged but optional) before approving.
+- [ ] Any **specialized concern** — Google's explicit call-outs (**privacy, security, concurrency, accessibility, internationalization**) and high-risk areas the same logic covers in practice (auth/crypto/PII, security boundaries, DB migrations, infra/CI/CD, legal) — a qualified reviewer is on the CL. CC alone is not enough.
+- [ ] **Tests appropriate to the change** live in this CL — behavior/logic changes need new or updated tests; pure refactors have coverage (existing or added). Unless this is a verified [emergency](#emergencies).
 - [ ] If the CL is large enough that you couldn't realistically read every line: you **asked the author to split**, not rubber-stamped.
 
 ## Before submit — author gate
@@ -52,9 +52,9 @@ Before you ask for review (or merge a reviewed CL), confirm each:
 - [ ] **First line** of the description: imperative, complete sentence, stands alone.
 - [ ] **Body** explains *why*: problem, approach, shortcomings, links (with enough context inline that future readers don't depend on the links).
 - [ ] CL is **~100 lines** or you've consciously decided larger is necessary (see [can't make it small enough](#cant-make-it-small-enough)).
-- [ ] **Refactor not bundled** with a feature or bug fix.
-- [ ] **Reformat not bundled** with a functional change.
-- [ ] **Tests** are in this CL (or this is a verified emergency).
+- [ ] **Non-trivial refactors** are in their own CL (small cleanups like a local variable rename inside a feature CL are fine — judgment call).
+- [ ] **Major reformatting** is in its own CL (mixing with functional changes makes diffs and rollbacks hard).
+- [ ] **Tests appropriate to the change** are in this CL — behavior/logic changes have new or updated tests; refactors have coverage (existing or added). Unless verified emergency.
 - [ ] You **self-reviewed the diff** as if you were the reviewer.
 - [ ] If revising after review: you **fixed the code**, not just the review thread; you addressed every comment.
 
@@ -87,17 +87,21 @@ Re-read these when stuck.
 
 **In-person review or pair programming with a qualified peer counts as review.** You can also do in-person reviews where the reviewer asks questions and the author only speaks when spoken to.
 
-### Specialized-concern reviewers (mandatory)
+### Specialized-concern reviewers
 
-Add a qualified specialist reviewer when the CL touches any of:
+**Google's source-explicit call-outs** — make sure a qualified reviewer is on the CL for:
+- **Privacy**
+- **Security**
+- **Concurrency**
+- **Accessibility (a11y)**
+- **Internationalization (i18n)**
 
+**The same logic applies in practice (not in source, but consistent with it)** to other high-risk areas:
 - **Authentication / authorization** — login, sessions, tokens, ACLs
 - **Cryptography** — signing, hashing, key handling, custom crypto
-- **PII / privacy / data handling** — user data storage, logging, retention
+- **PII / data handling** — user-data storage, logging, retention
 - **Security boundaries** — input validation, sandboxing, request handling, trust transitions
 - **Concurrency primitives** — locks, channels, atomics, async/await, goroutines, parallel pipelines
-- **Accessibility (a11y)** — UI affecting screen readers, keyboard nav, color contrast
-- **Internationalization (i18n)** — user-visible text, locale handling, dates/numbers, RTL
 - **Database migrations / schema changes**
 - **Infrastructure / deployment / CI/CD configuration**
 - **Legal / compliance / licensing**
@@ -143,7 +147,7 @@ These are *how* you review — apply them on every review.
 - **Optimize for team velocity, not your own.** Slow reviews → team velocity drops, developers protest, pressure to merge worse code grows. *Most complaints about the code review process are actually resolved by making it faster.*
 - **Don't interrupt your own deep coding** to start a review. Interrupting a coder costs the team more than making a reviewer wait. Wait for a natural break (task end, lunch, post-meeting).
 - **Fast individual responses > fast overall process.** Even multi-round reviews stay civil if each round is quick. Too busy for a full pass? Send a quick note: when you'll get to it, suggest other reviewers, or leave broad initial comments.
-- **LGTM must mean "this code meets [our standards](#principles-use-these-to-resolve-disagreement)."** Don't trade quality for speed.
+- **LGTM must mean "this code meets [our standards](#the-standard-one-rule-that-resolves-most-arguments)."** Don't trade quality for speed.
 - **Cross-timezone:** finish your review before the author's next work day starts.
 - Strict + fast reviews compound over time (developers send better CLs; reviewers respond faster) — *but never compromise on standards for imagined speed gains.*
 
@@ -154,18 +158,17 @@ Approve while leaving unresolved comments **only when at least one** applies:
 2. The comments are optional / don't *have* to be addressed.
 3. The suggestions are minor (sort imports, fix a typo, remove an unused dep).
 
-**State which condition applies** if it's not obvious, and **label every unresolved comment** (`Nit:` / `Optional:` / `FYI:`). Especially worth using when timezones would otherwise cost a full day. **Do not use LGTM-with-comments to defer a blocking issue.**
+**State which condition applies** when not obvious from context. **Label each unresolved comment** so the author can prioritize. Especially worth using when timezones would otherwise cost a full day. **Do not use LGTM-with-comments to defer a blocking issue.**
 
 #### Large CLs
 
 If a CL is too big to review in reasonable time, **ask the author to split it.** If splitting is genuinely impossible and you can't review fully, leave broad design comments and send back — **never rubber-stamp.** Goal: always unblock the author without sacrificing code health.
 
-**Decision rule — request a split if any apply:**
+**Heuristics that suggest a split** (Google says there are no hard size rules — reviewer judgment governs; these are signals, not absolute triggers):
 - You cannot summarize the CL as one logical change in one sentence.
 - You cannot identify the "main" file or area quickly.
 - You cannot realistically read every line in a single sitting.
 - The CL bundles unrelated concerns (e.g. refactor + feature).
-- A senior reviewer would need more than ~2 hours to review it well.
 
 ### Writing comments
 
@@ -189,7 +192,7 @@ If a CL is too big to review in reasonable time, **ask the author to split it.**
 - **If you're right, keep advocating.** Re-explain in a way that shows you understood their reply and adds new information. *Improving code health tends to happen in small steps.* Multiple rounds may be needed before it sinks in.
 - **Stay polite even when firm.** Let them know you hear them, you just don't agree. Worry about upsetting the developer is usually overblown — upsets come from *how* comments are written more than from insistence on quality.
 - **Cleanup: insist on it now.** A common pushback: "I'll clean it up in a follow-up CL." Experience shows that unless the cleanup happens *immediately*, it doesn't — not because developers are irresponsible, but because new work crowds it out. **"Letting people 'clean things up later' is a common way for codebases to degenerate."** **It is usually best to insist the developer clean up the CL *now*, before the code is "done" and in the codebase.** **If the CL introduces new complexity, it must be cleaned up before submission — unless it's an [emergency](#emergencies).**
-- **If a cleanup truly must wait**: the cleanup must be for a **pre-existing surrounding problem** that this CL exposes but didn't introduce. The author **files a bug, assigns it to themselves, and adds a TODO in the code referencing the bug.** "Optional TODO" is not enough — require the linked, assigned bug.
+- **If a cleanup truly must wait**: the cleanup must be for a **pre-existing surrounding problem** that this CL exposes but didn't introduce. The author **files a bug and assigns it to themselves**; the author *may also* add a TODO in the code referencing the bug. **The assigned bug is required; the TODO is optional but encouraged** (the source language is "optionally also write a TODO").
 - **General complaints about strictness** usually fade once review *speed* improves. It can take months. Loud protesters often become the strongest supporters once they see the quality benefit.
 
 ### Resolving conflicts
@@ -215,9 +218,9 @@ If a CL is too big to review in reasonable time, **ask the author to split it.**
 
 **Reviewers may reject your CL outright purely for being too large.** Easier to write small from the start than to argue or split after.
 
-**When large CLs are OK** — *both must hold*:
-- Entire-file deletions (each counts as one line of review).
-- CLs generated by a fully-trusted, reproducible automated refactoring tool — *and* no manual edits were mixed in, *and* tests still pass, *and* the reviewer verifies the intent of the transform (not every line). Merging and testing caveats still apply.
+**When large CLs are less bad** — *either* case applies (these are independent exceptions, not joint requirements):
+- **Entire-file deletions** count as roughly one line of review.
+- **CLs generated by an automated refactoring tool you trust completely** — the reviewer's job is just to verify the intent (not every line). "Trust completely" in practice means: the transform is reproducible, no manual edits were mixed in, and tests still pass. Merging and testing caveats still apply.
 
 ### Writing small CLs efficiently
 
@@ -313,12 +316,15 @@ An **emergency CL** is a **small** change that fits a *named* category:
 - Closes a major security hole
 - Meets a **hard contractual or hardware-ship-window deadline** that would cause disastrous outcome if missed
 
-**Even in an emergency, the bar still requires:**
-- A **small** change (not a refactor or feature dressed up as urgent)
-- A **stated qualifying category** (one of the above) in the CL description
-- The reviewer reasoning about **correctness** — "does this actually fix it without making things worse?"
-- A **rollback / follow-up plan** if it goes wrong
-- A **scheduled post-emergency thorough re-review** of the merged CL
+**Even in an emergency, the Google standard still requires:**
+- The change is **small** (not a refactor or feature dressed up as urgent).
+- The reviewer reasons about **correctness** — "does this actually resolve the emergency?"
+- The emergency CL **takes priority over all other code reviews** when it comes up.
+- **After the emergency resolves, the CL gets a more thorough re-review.**
+
+*(Local extensions worth adopting — not in the Google source, but help prevent abuse of "emergency":)*
+- *State the qualifying category in the CL description.*
+- *Include a rollback / follow-up plan in case the fix goes wrong.*
 
 **NOT emergencies:**
 - Wanting to launch this week instead of next (unless an actual contractual hard deadline)
