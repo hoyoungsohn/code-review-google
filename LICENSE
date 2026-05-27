@@ -1,0 +1,28 @@
+This work is a derivative of "Google Engineering Practices" by Google LLC,
+licensed under Creative Commons Attribution 3.0 (CC-BY 3.0).
+
+  Original:     https://github.com/google/eng-practices
+  CC-BY 3.0:    https://creativecommons.org/licenses/by/3.0/
+  License text: https://creativecommons.org/licenses/by/3.0/legalcode
+
+Changes from the original:
+- Summarized and restructured for AI-coding-agent consumption
+- Reformatted as an agentskills.io-standard SKILL.md with YAML frontmatter
+- Added trigger keywords, explicit decision rules, and rationalization counters
+- Added reviewer/author pre-LGTM and pre-submit gates
+- Added common-mistakes tables and red-flag lists
+- Marked extensions beyond the source explicitly as "not in source, but
+  consistent with it" (e.g. expanded list of specialized-concern reviewer
+  domains; emergency-CL local policies)
+
+This derivative work is also licensed under Creative Commons Attribution 3.0
+(CC-BY 3.0).
+
+When using or redistributing, please:
+  1. Attribute both the original "Google Engineering Practices" (Google LLC)
+     and this derivative.
+  2. Indicate any further changes you make.
+
+The install script (install.sh), README, and other repository scaffolding
+written specifically for this repository are released under the same CC-BY 3.0
+license as the derivative skill content above.
