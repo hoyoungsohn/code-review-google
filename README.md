@@ -8,14 +8,13 @@ Works with any agent that follows the open Agent Skills spec: **Claude Code**, *
 
 - `SKILL.md` — the actual skill content (loaded by AI agents)
 - `install.sh` — symlinks the skill into each agent's skills directory
+- `LICENSE` — CC-BY 3.0 (derivative of `google/eng-practices`)
 - `README.md` — this file
 
 ## One-line install on a new machine
 
-After this repo lives at a stable git URL, install on a fresh Mac with:
-
 ```bash
-git clone <your-repo-url> ~/.agents/skills/code-review-google && \
+git clone https://github.com/hoyoungsohn/code-review-google.git ~/.agents/skills/code-review-google && \
   bash ~/.agents/skills/code-review-google/install.sh
 ```
 
@@ -56,7 +55,7 @@ cd ~/.agents/skills/code-review-google && git pull
 
 ```bash
 # 1. Put the skill somewhere stable
-git clone <your-repo-url> ~/.agents/skills/code-review-google
+git clone https://github.com/hoyoungsohn/code-review-google.git ~/.agents/skills/code-review-google
 
 # 2. Symlink into each agent
 ln -sfn ~/.agents/skills/code-review-google ~/.claude/skills/code-review-google
@@ -73,4 +72,4 @@ rm -rf ~/.agents/skills/code-review-google
 
 ## License
 
-The Google eng-practices guide this skill summarizes is © Google, licensed CC-BY 3.0. This skill is a derivative summary intended for AI-agent consumption; treat it under the same license.
+CC-BY 3.0 — see [LICENSE](LICENSE). This skill is a derivative summary of Google's open-source [eng-practices](https://github.com/google/eng-practices) guide (also CC-BY 3.0), restructured and extended for AI-agent consumption. Substantive changes are listed in LICENSE.
